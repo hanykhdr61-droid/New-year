@@ -2053,6 +2053,80 @@
 
     document.getElementById('certCelebrateBtn').addEventListener('click', () => launchFireworkShow(9));
   </script>
+  <!--__EMY_SONG_TOOL__-->
+<script>
+(()=>{
+  const B='<!--'+'__EMY_SONG_START__'+'-->';
+  const E='<!--'+'__EMY_SONG_END__'+'-->';
+  const C='</'+'body>';
+  let taps=0,t0=0,pickedFile=null,pickedUrl='',previewAudio=null;
+  const openPanel=()=>{
+    if(document.getElementById('__esModal'))return;
+    const m=document.createElement('div');
+    m.id='__esModal';
+    m.dir='rtl';
+    m.style.cssText='position:fixed;inset:0;z-index:9999999;background:rgba(6,7,20,.88);display:flex;align-items:center;justify-content:center;padding:16px;font-family:Cairo,sans-serif;';
+    m.innerHTML='<div style="background:#140f2d;border:1px solid #f6cf65;border-radius:18px;padding:18px;width:100%;max-width:340px;color:#fff8eb;text-align:center;">'+
+      '<h3 style="margin:0 0 8px;color:#f6cf65;font-size:18px;">إضافة أغنية للموقع</h3>'+
+      '<p style="margin:0 0 12px;font-size:12px;opacity:.9;line-height:1.6;">اختار الأغنية MP3، وبعدها نزّل ملف index.html الجاهز وارفعه على GitHub مكان القديم عشان تشتغل عندها.</p>'+
+      '<input id="__esFile" type="file" accept="audio/*" style="width:100%;margin-bottom:10px;color:#fff;"/>'+
+      '<div id="__esMsg" style="font-size:12px;margin-bottom:10px;min-height:18px;color:#ffd97d;"></div>'+
+      '<button id="__esDl" type="button" style="width:100%;padding:10px;border:0;border-radius:10px;background:#f6cf65;color:#140f2d;font-weight:700;cursor:pointer;margin-bottom:8px;">تنزيل index.html بالأغنية</button>'+
+      '<button id="__esClose" type="button" style="width:100%;padding:8px;border:1px solid #666;border-radius:10px;background:transparent;color:#fff;cursor:pointer;">إغلاق</button>'+
+      '</div>';
+    document.body.appendChild(m);
+    const msg=m.querySelector('#__esMsg');
+    m.querySelector('#__esClose').onclick=()=>m.remove();
+    m.querySelector('#__esFile').onchange=(ev)=>{
+      const f=ev.target.files[0];
+      if(!f)return;
+      pickedFile=f;
+      if(pickedUrl)URL.revokeObjectURL(pickedUrl);
+      pickedUrl=URL.createObjectURL(f);
+      if(!previewAudio){
+        previewAudio=document.getElementById('__savedBgSong')||document.createElement('audio');
+        previewAudio.id='__savedBgSong';
+        previewAudio.controls=true;
+        previewAudio.loop=true;
+        previewAudio.setAttribute('playsinline','');
+        previewAudio.style.cssText='position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:999998;width:90%;max-width:340px;height:40px;';
+        if(!previewAudio.parentNode)document.body.appendChild(previewAudio);
+      }
+      previewAudio.src=pickedUrl;
+      previewAudio.play().catch(()=>{});
+      const mb=(f.size/1048576).toFixed(1);
+      msg.textContent='تم اختيار: '+f.name+' ('+mb+' MB)'+(f.size>18*1048576?' — حجمها كبير على GitHub!':'');
+    };
+    m.querySelector('#__esDl').onclick=async()=>{
+      if(!pickedFile){msg.textContent='اختار ملف الأغنية الأول.';return;}
+      if(location.protocol==='file:'){msg.textContent='افتح الموقع من رابط GitHub الأول عشان التنزيل يشتغل.';return;}
+      msg.textContent='جاري دمج الأغنية... استنى ثواني.';
+      try{
+        let dataUrl=await new Promise((res,rej)=>{
+          const r=new FileReader();
+          r.onload=()=>res(r.result);
+          r.onerror=rej;
+          r.readAsDataURL(pickedFile);
+        });
+        if(pickedFile.name.toLowerCase().endsWith('.mp3')&&dataUrl.startsWith('data:application/octet-stream;')){
+          dataUrl=dataUrl.replace('data:application/octet-stream;','data:audio/mpeg;');
+        }
+        let html=await(await fetch(location.href.split('#')[0],{cache:'no-store'})).text();
+        const s=html.indexOf(B),e=html.indexOf(E);
+        if(s!==-1&&e!==-1&&e>s)html=html.slice(0,s)+html.slice(e+E.length);
+        const tag=B+'<audio id="__savedBgSong" controls loop playsinline src="'+dataUrl+'" style="position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:999998;width:90%;max-width:340px;height:40px;"></audio>'+E+'\n';
+        const idx=html.lastIndexOf(C);
+        html=idx!==-1?html.slice(0,idx)+tag+html.slice(idx):html+tag;
+        const a=document.createElement('a');
+        a.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+        a.download='index.html';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},5000);
+        msg.textContent='اتنزّل index.html! ارفعه مكان القديم على GitHub.';
+      }catch(err){
+        msg.text
+
 </body>
   <audio controls loop style="position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:999999;width:90%;max-width:340px;" src="Albumaty.Com_mhmwd_alasyly_kl_snt_-_ealan_wady_dglt_llttwyr_alakary.mp3"></audio>
 
